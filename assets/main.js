@@ -65,7 +65,57 @@ var LB = (function () {
   };
 })();
 
-/* закрытие мобильного меню при клике на пункт */
-document.querySelectorAll('.nav a').forEach(function (a) {
-  a.addEventListener('click', function () { document.body.classList.remove('menu-open'); });
-});
+/* ---------- мобильное меню ---------- */
+(function () {
+  var burger = document.querySelector('.burger');
+  var nav = document.querySelector('.nav');
+  if (!burger || !nav) return;
+  var mobile = window.matchMedia('(max-width: 960px)');
+  nav.id = nav.id || 'site-nav';
+  burger.removeAttribute('onclick');
+  burger.setAttribute('aria-controls', nav.id);
+  function setMenu(open) {
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  }
+  setMenu(false);
+  burger.addEventListener('click', function () {
+    setMenu(mobile.matches && !document.body.classList.contains('menu-open'));
+  });
+  nav.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () { setMenu(false); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+      setMenu(false); burger.focus();
+    }
+  });
+  function onResize(e) { if (!e.matches) setMenu(false); }
+  if (mobile.addEventListener) mobile.addEventListener('change', onResize);
+  else if (mobile.addListener) mobile.addListener(onResize);
+})();
+
+/* ---------- перелистывание фотографий свайпом ---------- */
+function bindPhotoSwipe(box, onNext, onPrev) {
+  if (!box) return;
+  var start = null;
+  box.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1 || e.target.closest('button')) { start = null; return; }
+    start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  box.addEventListener('touchmove', function (e) {
+    if (e.touches.length !== 1) start = null;
+  }, { passive: true });
+  box.addEventListener('touchcancel', function () { start = null; }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (!start || e.touches.length || !e.changedTouches.length) { start = null; return; }
+    var dx = e.changedTouches[0].clientX - start.x;
+    var dy = e.changedTouches[0].clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx < 0) onNext(); else onPrev();
+  }, { passive: true });
+}
+bindPhotoSwipe(document.getElementById('slideshow'), SS.next, SS.prev);
+bindPhotoSwipe(document.getElementById('lightbox'), LB.next, LB.prev);
