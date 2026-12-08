@@ -39,7 +39,7 @@ var SS = (function () {
 
   var photos = initial, index = 0, timer = null, token = 0, selecting = false, selected = '';
   var cache = new Map();
-  var shownIndex = 0, viewed = [];
+  var shownIndex = 0;
   var filmstrip = document.getElementById('hero-filmstrip');
   var filmButtons = [];
   function createFilmstrip() {
@@ -64,14 +64,16 @@ var SS = (function () {
       filmButtons.push(button);
     }
   }
+  function filmPositions(current, count) {
+    if (!count) return Array(7).fill(null);
+    return Array.from({ length: 7 }, function (_, slot) {
+      var offset = slot - 3;
+      return Math.abs(offset) < count ? (current + offset + count) % count : null;
+    });
+  }
   function renderFilmstrip() {
     if (!filmButtons.length) return;
-    var positions = [null, null, null, shownIndex, null, null, null];
-    var past = viewed.slice(-3);
-    past.forEach(function (item, i) { positions[3 - past.length + i] = item; });
-    for (var offset = 1; offset <= 3 && offset < photos.length; offset++) {
-      positions[3 + offset] = (shownIndex + offset) % photos.length;
-    }
+    var positions = filmPositions(shownIndex, photos.length);
     filmButtons.forEach(function (button, slot) {
       var item = positions[slot];
       var img = button.querySelector('img');
@@ -89,7 +91,7 @@ var SS = (function () {
       button.disabled = false;
       button.dataset.index = String(item);
       button.setAttribute('aria-current', slot === 3 ? 'true' : 'false');
-      var label = (slot === 3 ? 'Текущее фото' : slot < 3 ? 'Просмотренное фото' : 'Следующее фото') + ' ' + (item + 1) + ' из ' + photos.length;
+      var label = (slot === 3 ? 'Текущее фото' : slot < 3 ? 'Предыдущее фото' : 'Следующее фото') + ' ' + (item + 1) + ' из ' + photos.length;
       button.setAttribute('aria-label', label);
       button.title = label;
       var key = photo.thumb || photo.src;
@@ -104,12 +106,7 @@ var SS = (function () {
     });
   }
   function recordViewed(nextIndex) {
-    if (nextIndex !== shownIndex) {
-      viewed = viewed.filter(function (item) { return item !== shownIndex && item !== nextIndex; });
-      viewed.push(shownIndex);
-      viewed = viewed.slice(-3);
-      shownIndex = nextIndex;
-    }
+    shownIndex = nextIndex;
     renderFilmstrip();
   }
   function message(value) { if (status) status.textContent = value; }
@@ -178,7 +175,7 @@ var SS = (function () {
     }).then(function (result) {
       if (!result || run !== token) return;
       photos = result.items; index = 0; selected = path;
-      shownIndex = 0; viewed = [];
+      shownIndex = 0;
       display(result.img); renderFilmstrip();
       updateCategoryCards(path);
       selecting = false; box.removeAttribute('aria-busy'); message(''); schedule();
