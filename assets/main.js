@@ -13,6 +13,22 @@ var SS = (function () {
 
   var buttons = Array.from(document.querySelectorAll('.hero-categories [data-category]'));
   var status = document.querySelector('.hero-category-status');
+  var categoryCards = buttons.map(function (button) {
+    return { button: button, path: button.dataset.category,
+      title: button.querySelector('span').textContent,
+      thumb: button.querySelector('img').getAttribute('src') };
+  });
+  var homeThumb = initial[0].src;
+  function updateCategoryCards(path) {
+    categoryCards.forEach(function (card) {
+      var isHome = !!path && card.path === path;
+      card.button.dataset.category = isHome ? '' : card.path;
+      card.button.querySelector('span').textContent = isHome ? 'Главная страница' : card.title;
+      card.button.querySelector('img').src = isHome ? homeThumb : card.thumb;
+      card.button.setAttribute('aria-pressed', 'false');
+      card.button.classList.toggle('is-home', isHome);
+    });
+  }
   var active = original[0];
   active.classList.add('active');
   original.slice(1).forEach(function (slide) { slide.remove(); });
@@ -25,7 +41,7 @@ var SS = (function () {
   function message(value) { if (status) status.textContent = value; }
   function schedule() {
     clearTimeout(timer);
-    if (!selecting && photos.length > 1) timer = setTimeout(function () { show(index + 1); }, 4000);
+    if (!selecting && photos.length > 1) timer = setTimeout(function () { show(index + 1); }, 2800);
   }
   function loadImage(photo) {
     return new Promise(function (resolve, reject) {
@@ -86,9 +102,7 @@ var SS = (function () {
       if (!result || run !== token) return;
       photos = result.items; index = 0; selected = path;
       display(result.img);
-      buttons.forEach(function (button) {
-        button.setAttribute('aria-pressed', String(button.dataset.category === path));
-      });
+      updateCategoryCards(path);
       selecting = false; box.removeAttribute('aria-busy'); message(''); schedule();
     }).catch(function () {
       if (run !== token) return;
@@ -99,6 +113,46 @@ var SS = (function () {
   buttons.forEach(function (button) {
     button.addEventListener('click', function () { selectCategory(button.dataset.category); });
   });
+  /* Полноэкранный режим с запасным вариантом для мобильных браузеров. */
+  var fullButton = box.querySelector('.ss-fullscreen');
+  var fallbackExpanded = false;
+  function isExpanded() { return document.fullscreenElement === box || fallbackExpanded; }
+  function syncFullscreen() {
+    var expanded = isExpanded();
+    var label = expanded ? 'Выйти из полноэкранного режима' : 'На весь экран';
+    fullButton.setAttribute('aria-pressed', String(expanded));
+    fullButton.setAttribute('aria-label', label);
+    fullButton.title = label;
+    document.body.classList.toggle('slideshow-expanded', expanded);
+  }
+  function fallback(open) {
+    fallbackExpanded = open;
+    box.classList.toggle('is-expanded', open);
+    syncFullscreen();
+  }
+  function closeFullscreen() {
+    if (fallbackExpanded) fallback(false);
+    else if (document.fullscreenElement === box && document.exitFullscreen) {
+      Promise.resolve(document.exitFullscreen()).catch(function () {});
+    }
+  }
+  if (fullButton) {
+    fullButton.addEventListener('click', function () {
+      if (isExpanded()) { closeFullscreen(); return; }
+      if (box.requestFullscreen) {
+        try {
+          Promise.resolve(box.requestFullscreen()).then(syncFullscreen).catch(function () { fallback(true); });
+        } catch (error) { fallback(true); }
+      } else { fallback(true); }
+    });
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('keydown', function (e) {
+      if (!isExpanded()) return;
+      if (e.key === 'Escape' && fallbackExpanded) { e.preventDefault(); closeFullscreen(); fullButton.focus(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+    });
+  }
   schedule();
   return {
     next: function () { show(index + 1); },
