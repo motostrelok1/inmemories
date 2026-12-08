@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контакты — Семейный фотограф Анна Дубовская</title>
+<meta name="description" content="Семейный и свадебный фотограф Анна Дубовская. Портфолио, фотосерии, контакты.">
+<link rel="icon" href="assets/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="">
+<header class="header">
+<div class="logo"><a href="index.html">Анна Дубовская</a></div>
+
+<nav class="nav"><a href="index.html">Главная</a><a href="portfolio.html">Портфолио</a><a href="series.html">Серии</a><a href="contacts.html" class="active">Контакты</a></nav>
+
+<button class="burger" aria-label="Меню" onclick="document.body.classList.toggle('menu-open')"><span></span><span></span><span></span></button>
+</header>
+<main>
+
+<h1 class="page-title">Контакты</h1>
+<div class="contacts">
+<div class="contacts-photo"><img src="images/1787218b2a4d.jpg" alt="Анна Дубовская" loading="lazy"></div>
+<div class="contacts-info">
+<div class="text-block"><p>Свяжитесь со мной любым удобным способом, чтобы задать вопрос и обсудить детали съемки:</p></div>
+<p class="contacts-phone"><a href="tel:+79197681330">+7 919 768 13 30</a></p>
+<div class="contacts-btns"><a class="btn" href="https://vk.ru/anna_dubovskaya" target="_blank" rel="noopener">Написать в ВКонтакте</a><a class="btn" href="https://wa.me/79197681330" target="_blank" rel="noopener">Написать в WhatsApp</a><a class="btn" href="https://t.me/dubovskaya_a" target="_blank" rel="noopener">Написать в Телеграм</a></div>
+</div>
+</div>
+
+</main>
+<footer class="footer">
+<div>© Фотограф Анна Дубовская 2008–2025</div>
+<div class="footer-phone"><a href="tel:+79197681330">+7 919 768 13 30</a></div>
+</footer>
+<div class="lightbox" id="lightbox" aria-hidden="true">
+<button class="lb-close" onclick="LB.close()">&times;</button>
+<button class="lb-prev" onclick="LB.prev()">&#8249;</button>
+<img class="lb-img" id="lb-img" alt="">
+<button class="lb-next" onclick="LB.next()">&#8250;</button>
+</div>
+<script src="assets/main.js"></script>
+</body>
+</html>

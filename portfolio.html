@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портфолио — Семейный фотограф Анна Дубовская</title>
+<meta name="description" content="Семейный и свадебный фотограф Анна Дубовская. Портфолио, фотосерии, контакты.">
+<link rel="icon" href="assets/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="">
+<header class="header">
+<div class="logo"><a href="index.html">Анна Дубовская</a></div>
+
+<nav class="nav"><a href="index.html">Главная</a><a href="portfolio.html" class="active">Портфолио</a><a href="series.html">Серии</a><a href="contacts.html">Контакты</a></nav>
+
+<button class="burger" aria-label="Меню" onclick="document.body.classList.toggle('menu-open')"><span></span><span></span><span></span></button>
+</header>
+<main>
+<h1 class="page-title">Портфолио</h1>
+<div class="cards cards-4"><a class="card" href="svadba.html">
+<div class="card-img"><img src="thumbs/53ad8e40dc28.jpg" alt="Свадьба" loading="lazy"></div>
+<div class="card-title">Свадьба</div>
+</a><a class="card" href="semya.html">
+<div class="card-img"><img src="thumbs/e402d1cf7d0f.jpg" alt="Семья" loading="lazy"></div>
+<div class="card-title">Семья</div>
+</a><a class="card" href="detstvo.html">
+<div class="card-img"><img src="thumbs/d21795c2e01a.jpg" alt="Детство" loading="lazy"></div>
+<div class="card-title">Детство</div>
+</a><a class="card" href="tainstva.html">
+<div class="card-img"><img src="thumbs/62ed14181992.jpg" alt="Таинства" loading="lazy"></div>
+<div class="card-title">Таинства</div>
+</a></div>
+</main>
+<footer class="footer">
+<div>© Фотограф Анна Дубовская 2008–2025</div>
+<div class="footer-phone"><a href="tel:+79197681330">+7 919 768 13 30</a></div>
+</footer>
+<div class="lightbox" id="lightbox" aria-hidden="true">
+<button class="lb-close" onclick="LB.close()">&times;</button>
+<button class="lb-prev" onclick="LB.prev()">&#8249;</button>
+<img class="lb-img" id="lb-img" alt="">
+<button class="lb-next" onclick="LB.next()">&#8250;</button>
+</div>
+<script src="assets/main.js"></script>
+</body>
+</html>

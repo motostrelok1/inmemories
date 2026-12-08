@@ -1,0 +1,245 @@
+/* Анна Дубовская — семейный фотограф. Статическая версия сайта. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #faf9f7;
+  --text: #2b2b2b;
+  --muted: #8a8680;
+  --accent: #a98d5f;
+  --line: #e8e4de;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; width: 100%; }
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- шапка ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px clamp(20px, 5vw, 64px);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 10;
+  background: var(--bg);
+}
+
+.logo a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+.nav { display: flex; gap: clamp(18px, 3vw, 42px); }
+.nav a {
+  font-size: 13px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color .25s, border-color .25s;
+}
+.nav a:hover { color: var(--text); }
+.nav a.active { color: var(--text); border-bottom-color: var(--accent); }
+
+.burger { display: none; background: none; border: 0; cursor: pointer; padding: 8px; }
+.burger span { display: block; width: 22px; height: 1.5px; background: var(--text); margin: 5px 0; }
+
+/* ---------- главная ---------- */
+.hero-text { text-align: center; padding: 48px 20px 36px; }
+.hero-text p { font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
+.hero-text h1, .hero-text .lead {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: clamp(38px, 6vw, 64px);
+  letter-spacing: .03em;
+  margin-top: 8px;
+}
+
+.slideshow {
+  position: relative;
+  width: 100%;
+  height: min(78vh, 820px);
+  overflow: hidden;
+  background: #111;
+}
+.slideshow .slide {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.slideshow .slide.active { opacity: 1; }
+.slideshow .slide img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.ss-prev, .ss-next {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  background: rgba(255,255,255,.12); color: #fff; border: 0;
+  width: 48px; height: 48px; border-radius: 50%;
+  font-size: 24px; cursor: pointer; z-index: 5;
+  transition: background .25s;
+}
+.ss-prev:hover, .ss-next:hover { background: rgba(255,255,255,.3); }
+.ss-prev { left: 18px; } .ss-next { right: 18px; }
+
+/* ---------- заголовки страниц ---------- */
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: clamp(32px, 4.5vw, 48px);
+  text-align: center;
+  padding: 56px 20px 12px;
+  letter-spacing: .03em;
+}
+
+.text-block { max-width: 720px; margin: 0 auto; padding: 16px 24px; text-align: center; }
+.text-block p { margin: .6em 0; }
+.text-block .lead { font-family: 'Cormorant Garamond', serif; font-size: 1.5em; }
+
+/* ---------- карточки ---------- */
+.cards {
+  display: grid;
+  gap: clamp(16px, 2.5vw, 32px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 4vw, 48px) 72px;
+}
+.cards-4 { grid-template-columns: repeat(2, 1fr); }
+.cards-3 { grid-template-columns: repeat(3, 1fr); }
+
+.card { display: block; }
+.card-img {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: #eee;
+}
+.card-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .6s ease;
+}
+.card:hover .card-img img { transform: scale(1.04); }
+.card-title {
+  text-align: center;
+  padding: 14px 8px 0;
+  font-size: 14px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* ---------- галерея ---------- */
+.gallery {
+  columns: 3 300px;
+  column-gap: 10px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 36px clamp(16px, 3vw, 40px) 72px;
+}
+.g-item { display: block; margin-bottom: 10px; break-inside: avoid; cursor: zoom-in; }
+.g-item img { width: 100%; height: auto; transition: opacity .3s; }
+.g-item img:hover { opacity: .88; }
+
+/* ---------- лайтбокс ---------- */
+.lightbox {
+  position: fixed; inset: 0;
+  background: rgba(15,15,15,.96);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 100;
+}
+.lightbox.open { display: flex; }
+.lb-img { max-width: 92vw; max-height: 92vh; object-fit: contain; }
+.lb-close, .lb-prev, .lb-next {
+  position: absolute;
+  background: none; border: 0; color: #fff;
+  font-size: 40px; cursor: pointer; padding: 12px;
+  opacity: .7; transition: opacity .2s;
+}
+.lb-close:hover, .lb-prev:hover, .lb-next:hover { opacity: 1; }
+.lb-close { top: 12px; right: 18px; }
+.lb-prev { left: 10px; top: 50%; transform: translateY(-50%); font-size: 56px; }
+.lb-next { right: 10px; top: 50%; transform: translateY(-50%); font-size: 56px; }
+
+/* ---------- контакты ---------- */
+.contacts {
+  display: grid;
+  grid-template-columns: minmax(280px, 460px) 1fr;
+  gap: clamp(24px, 5vw, 72px);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  align-items: start;
+}
+.contacts-photo img { width: 100%; }
+.contacts-info .text-block { text-align: left; padding: 0; max-width: none; }
+.contacts-phone { font-size: 22px; margin: 18px 0; font-weight: 400; }
+.contacts-btns { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin-top: 8px; }
+.btn {
+  display: block;
+  text-align: center;
+  padding: 13px 24px;
+  border: 1px solid var(--text);
+  font-size: 13px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: background .25s, color .25s;
+}
+.btn:hover { background: var(--text); color: var(--bg); }
+
+/* ---------- подвал ---------- */
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 28px clamp(20px, 5vw, 64px);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.footer-phone a:hover { color: var(--text); }
+
+/* ---------- мобильная версия ---------- */
+@media (max-width: 860px) {
+  .cards-3 { grid-template-columns: repeat(2, 1fr); }
+  .contacts { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .nav {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    display: none;
+    z-index: 50;
+  }
+  .nav a { font-size: 17px; }
+  body.menu-open .nav { display: flex; }
+  .burger { display: block; position: relative; z-index: 60; }
+  .cards-4, .cards-3 { grid-template-columns: 1fr; }
+  .slideshow { height: 62vh; }
+  .gallery { columns: 2 160px; }
+  .footer { justify-content: center; text-align: center; }
+}
