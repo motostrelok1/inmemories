@@ -76,7 +76,8 @@ a { color: inherit; text-decoration: none; }
 
 .slideshow {
   position: relative;
-  width: 100%;
+  width: 60%;
+  margin-inline: auto;
   height: min(78vh, 820px);
   overflow: hidden;
   background: #111;
