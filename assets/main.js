@@ -4,21 +4,105 @@
 var SS = (function () {
   var box = document.getElementById('slideshow');
   if (!box) return { prev: function () {}, next: function () {} };
-  var slides = box.querySelectorAll('.slide');
-  var i = 0, timer = null;
+  var original = Array.from(box.querySelectorAll('.slide'));
+  var initial = original.map(function (slide) {
+    var img = slide.querySelector('img');
+    return { src: img.dataset.src || img.getAttribute('src'), alt: img.alt };
+  });
+  if (!initial.length) return { prev: function () {}, next: function () {} };
 
-  function show(n) {
-    i = (n + slides.length) % slides.length;
-    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+  var buttons = Array.from(document.querySelectorAll('.hero-categories [data-category]'));
+  var status = document.querySelector('.hero-category-status');
+  var active = original[0];
+  active.classList.add('active');
+  original.slice(1).forEach(function (slide) { slide.remove(); });
+  var spare = document.createElement('div');
+  spare.className = 'slide';
+  box.insertBefore(spare, box.querySelector('.ss-prev'));
+
+  var photos = initial, index = 0, timer = null, token = 0, selecting = false, selected = '';
+  var cache = new Map();
+  function message(value) { if (status) status.textContent = value; }
+  function schedule() {
+    clearTimeout(timer);
+    if (!selecting && photos.length > 1) timer = setTimeout(function () { show(index + 1); }, 4000);
   }
-  function next() { show(i + 1); }
-  function prev() { show(i - 1); }
-  function restart() { clearInterval(timer); timer = setInterval(next, 4000); }
-
-  if (slides.length) { show(0); timer = setInterval(next, 4000); }
+  function loadImage(photo) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.alt = photo.alt || '';
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('Image load failed')); };
+      img.src = photo.src;
+    });
+  }
+  function display(img) {
+    spare.replaceChildren(img);
+    active.classList.remove('active');
+    spare.classList.add('active');
+    var previous = active; active = spare; spare = previous;
+  }
+  function show(n) {
+    if (selecting || !photos.length) return;
+    clearTimeout(timer);
+    var run = ++token;
+    index = (n + photos.length) % photos.length;
+    loadImage(photos[index]).then(function (img) {
+      if (run !== token) return;
+      display(img); message(''); schedule();
+    }).catch(function () {
+      if (run !== token) return;
+      message('Фото не загрузилось.'); schedule();
+    });
+  }
+  function getCategory(path) {
+    if (!path) return Promise.resolve(initial);
+    if (cache.has(path)) return Promise.resolve(cache.get(path));
+    return fetch(path).then(function (response) {
+      if (!response.ok) throw new Error('Gallery unavailable');
+      return response.text();
+    }).then(function (source) {
+      var doc = new DOMParser().parseFromString(source, 'text/html');
+      var items = Array.from(doc.querySelectorAll('#gallery a.g-item[href]')).map(function (link) {
+        var thumb = link.querySelector('img');
+        return { src: new URL(link.getAttribute('href'), new URL(path, document.baseURI)).href, alt: thumb ? thumb.alt : '' };
+      });
+      if (!items.length) throw new Error('Empty gallery');
+      cache.set(path, items);
+      return items;
+    });
+  }
+  function selectCategory(path) {
+    if (!selecting && path === selected) return;
+    clearTimeout(timer);
+    var run = ++token;
+    selecting = true;
+    box.setAttribute('aria-busy', 'true');
+    message('Загрузка…');
+    getCategory(path).then(function (items) {
+      if (run !== token) return null;
+      return loadImage(items[0]).then(function (img) { return { items: items, img: img }; });
+    }).then(function (result) {
+      if (!result || run !== token) return;
+      photos = result.items; index = 0; selected = path;
+      display(result.img);
+      buttons.forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.category === path));
+      });
+      selecting = false; box.removeAttribute('aria-busy'); message(''); schedule();
+    }).catch(function () {
+      if (run !== token) return;
+      selecting = false; box.removeAttribute('aria-busy');
+      message('Не удалось загрузить категорию. Попробуйте ещё раз.'); schedule();
+    });
+  }
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () { selectCategory(button.dataset.category); });
+  });
+  schedule();
   return {
-    next: function () { next(); restart(); },
-    prev: function () { prev(); restart(); }
+    next: function () { show(index + 1); },
+    prev: function () { show(index - 1); }
   };
 })();
 
