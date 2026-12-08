@@ -7,7 +7,8 @@ var SS = (function () {
   var original = Array.from(box.querySelectorAll('.slide'));
   var initial = original.map(function (slide) {
     var img = slide.querySelector('img');
-    return { src: img.dataset.src || img.getAttribute('src'), alt: img.alt };
+    var src = img.dataset.src || img.getAttribute('src');
+    return { src: src, thumb: src.replace(/^images\//, 'thumbs/'), alt: img.alt };
   });
   if (!initial.length) return { prev: function () {}, next: function () {} };
 
@@ -38,6 +39,79 @@ var SS = (function () {
 
   var photos = initial, index = 0, timer = null, token = 0, selecting = false, selected = '';
   var cache = new Map();
+  var shownIndex = 0, viewed = [];
+  var filmstrip = document.getElementById('hero-filmstrip');
+  var filmButtons = [];
+  function createFilmstrip() {
+    if (!filmstrip) return;
+    for (var slot = 0; slot < 7; slot++) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'hero-film-thumb';
+      button.setAttribute('aria-controls', 'slideshow');
+      var img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      button.appendChild(img);
+      button.addEventListener('click', function () {
+        if (!this.disabled && this.dataset.index !== undefined) {
+          var target = Number(this.dataset.index);
+          if (target === shownIndex) schedule();
+          else show(target);
+        }
+      });
+      filmstrip.appendChild(button);
+      filmButtons.push(button);
+    }
+  }
+  function renderFilmstrip() {
+    if (!filmButtons.length) return;
+    var positions = [null, null, null, shownIndex, null, null, null];
+    var past = viewed.slice(-3);
+    past.forEach(function (item, i) { positions[3 - past.length + i] = item; });
+    for (var offset = 1; offset <= 3 && offset < photos.length; offset++) {
+      positions[3 + offset] = (shownIndex + offset) % photos.length;
+    }
+    filmButtons.forEach(function (button, slot) {
+      var item = positions[slot];
+      var img = button.querySelector('img');
+      if (item === null || !photos[item]) {
+        button.disabled = true;
+        delete button.dataset.index;
+        button.removeAttribute('aria-current');
+        button.removeAttribute('aria-label');
+        img.onerror = null;
+        img.removeAttribute('src');
+        delete img.dataset.photoKey;
+        return;
+      }
+      var photo = photos[item];
+      button.disabled = false;
+      button.dataset.index = String(item);
+      button.setAttribute('aria-current', slot === 3 ? 'true' : 'false');
+      var label = (slot === 3 ? 'Текущее фото' : slot < 3 ? 'Просмотренное фото' : 'Следующее фото') + ' ' + (item + 1) + ' из ' + photos.length;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      var key = photo.thumb || photo.src;
+      if (img.dataset.photoKey !== key) {
+        img.dataset.photoKey = key;
+        img.onerror = function () {
+          this.onerror = null;
+          if (key !== photo.src) this.src = photo.src;
+        };
+        img.src = key;
+      }
+    });
+  }
+  function recordViewed(nextIndex) {
+    if (nextIndex !== shownIndex) {
+      viewed = viewed.filter(function (item) { return item !== shownIndex && item !== nextIndex; });
+      viewed.push(shownIndex);
+      viewed = viewed.slice(-3);
+      shownIndex = nextIndex;
+    }
+    renderFilmstrip();
+  }
   function message(value) { if (status) status.textContent = value; }
   function schedule() {
     clearTimeout(timer);
@@ -65,7 +139,7 @@ var SS = (function () {
     index = (n + photos.length) % photos.length;
     loadImage(photos[index]).then(function (img) {
       if (run !== token) return;
-      display(img); message(''); schedule();
+      display(img); recordViewed(index); message(''); schedule();
     }).catch(function () {
       if (run !== token) return;
       message('Фото не загрузилось.'); schedule();
@@ -81,7 +155,10 @@ var SS = (function () {
       var doc = new DOMParser().parseFromString(source, 'text/html');
       var items = Array.from(doc.querySelectorAll('#gallery a.g-item[href]')).map(function (link) {
         var thumb = link.querySelector('img');
-        return { src: new URL(link.getAttribute('href'), new URL(path, document.baseURI)).href, alt: thumb ? thumb.alt : '' };
+        var page = new URL(path, document.baseURI);
+        var src = new URL(link.getAttribute('href'), page).href;
+        var preview = thumb && thumb.getAttribute('src');
+        return { src: src, thumb: preview ? new URL(preview, page).href : src, alt: thumb ? thumb.alt : '' };
       });
       if (!items.length) throw new Error('Empty gallery');
       cache.set(path, items);
@@ -101,7 +178,8 @@ var SS = (function () {
     }).then(function (result) {
       if (!result || run !== token) return;
       photos = result.items; index = 0; selected = path;
-      display(result.img);
+      shownIndex = 0; viewed = [];
+      display(result.img); renderFilmstrip();
       updateCategoryCards(path);
       selecting = false; box.removeAttribute('aria-busy'); message(''); schedule();
     }).catch(function () {
@@ -153,6 +231,7 @@ var SS = (function () {
       if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
     });
   }
+  createFilmstrip(); renderFilmstrip();
   schedule();
   return {
     next: function () { show(index + 1); },
